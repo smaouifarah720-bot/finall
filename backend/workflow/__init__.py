@@ -1,0 +1,1 @@
+"""Application state transitions and audit events."""

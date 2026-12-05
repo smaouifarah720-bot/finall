@@ -1,0 +1,1 @@
+"""Notification records and delivery adapters."""

@@ -1,0 +1,9 @@
+Django>=5.2,<6.0
+djangorestframework>=3.16,<4.0
+djangorestframework-simplejwt>=5.5,<6.0
+drf-spectacular[sidecar]>=0.28,<1
+django-cors-headers>=4.7,<5.0
+Pillow>=11,<13
+pypdf>=6.0,<7.0
+python-docx>=1.2,<2.0
+psycopg[binary]>=3.2,<4.0

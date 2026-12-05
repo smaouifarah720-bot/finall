@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-noria}
+      POSTGRES_USER: ${POSTGRES_USER:-noria}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Renseignez POSTGRES_PASSWORD dans .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build: ./backend
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Renseignez DJANGO_SECRET_KEY dans .env}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
+      NORIA_DEMO_PASSWORD: ${NORIA_DEMO_PASSWORD:-}
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-noria}
+      POSTGRES_USER: ${POSTGRES_USER:-noria}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Renseignez POSTGRES_PASSWORD dans .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-c", "python manage.py migrate --noinput && exec python manage.py runserver 0.0.0.0:8001"]
+    ports:
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - media_data:/app/media
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://127.0.0.1:8001/api}
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--strictPort"]
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  media_data:
